@@ -1,0 +1,32 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+model = LinearRegression()
+model.fit(X_poly, y)
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+
+print("Predicted Salary for Level 6.5:",
+      model.predict(poly.transform(level)))
+
+plt.scatter(X, y)
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Polynomial Regression")
+
+X_grid = np.arange(min(X.values), max(X.values), 0.1).reshape(-1, 1)
+plt.plot(X_grid, model.predict(poly.transform(X_grid)))
+
+plt.show()

@@ -1,0 +1,30 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/student_info.csv')
+
+data = data.dropna()
+
+X = data[['study_hours']]
+y = data['student_marks']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+print("Predicted marks for 9.25 study hours:",
+      model.predict(pd.DataFrame([[9.25]], columns=['study_hours'])))
+
+plt.scatter(X, y)
+plt.xlabel("Study Hours")
+plt.ylabel("Student Marks")
+plt.title("Study Hours vs Marks")
+
+plt.plot(X, model.predict(X))
+plt.show()

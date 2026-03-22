@@ -1,0 +1,348 @@
+#write a python program to implement following linear regression models for predicting house price.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+data = pd.read_csv("./house_data.csv")
+
+# -------------------------------
+# 1. Simple Linear Regression
+# -------------------------------
+X = data[['sqft_living']]
+y = data['price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=1
+)
+
+model_simple = LinearRegression()
+model_simple.fit(X_train, y_train)
+
+y_pred_simple = model_simple.predict(X_test)
+
+print("Simple Linear Regression")
+print("Coefficient:", model_simple.coef_[0])
+print("Intercept:", model_simple.intercept_)
+print("MSE:", mean_squared_error(y_test, y_pred_simple))
+print("R2 Score:", r2_score(y_test, y_pred_simple))
+
+plt.figure()
+plt.scatter(X_test, y_test, label="Actual")
+plt.scatter(X_test, y_pred_simple, label="Predicted")
+plt.xlabel("sqft_living")
+plt.ylabel("Price")
+plt.title("Simple Linear Regression: Actual vs Predicted")
+plt.legend()
+plt.show()
+
+# 2. Multiple Linear Regression
+
+X_multi = data.drop(['price', 'date', 'id'], axis=1)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_multi, y, test_size=0.2, random_state=1
+)
+
+model_multi = LinearRegression()
+model_multi.fit(X_train, y_train)
+
+y_pred_multi = model_multi.predict(X_test)
+
+print("\nMultiple Linear Regression")
+print("Coefficients:", model_multi.coef_)
+print("Intercept:", model_multi.intercept_)
+print("MSE:", mean_squared_error(y_test, y_pred_multi))
+print("R2 Score:", r2_score(y_test, y_pred_multi))
+
+plt.figure()
+plt.scatter(y_test, y_pred_multi)
+plt.xlabel("Actual Price")
+plt.ylabel("Predicted Price")
+plt.title("Multiple Linear Regression: Actual vs Predicted")
+plt.show()
+----------------------------------------------------------------------------
+
+#write a python program to implement polynomial regression for a given dataset.
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression 
+from sklearn.preprocessing import PolynomialFeatures
+
+data = pd.read_csv("./Position_Salaries.csv")
+
+X = data[['Level']]
+y = data['Salary']
+
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+model = LinearRegression()
+model.fit(X_poly, y)
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+level_poly = poly.transform(level)
+salary_pred = model.predict(level_poly)
+
+print("Predicted Salary:", salary_pred[0])
+
+plt.figure()
+
+plt.scatter(X, y)
+
+X_grid = np.arange(min(X['Level']), max(X['Level']), 0.1)
+X_grid = X_grid.reshape((len(X_grid), 1))
+plt.plot(X_grid, model.predict(poly.transform(X_grid)))
+
+plt.xlabel("Position Level")
+plt.ylabel("Salary")
+plt.title("Polynomial Regression (Degree 4)")
+plt.show()
+
+--------------------------------------------------------------------------
+
+#write a python implement following non-linear regression models on a given dataset 
+#i. Decision Tree Regression (Use Position_Salaries.csv)
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.tree import plot_tree, export_text
+
+data = pd.read_csv('./Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+model = DecisionTreeRegressor(random_state=0)
+model.fit(X, y)
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+
+print("Prediction for Level 6.5:", model.predict(level))
+
+tree_rules = export_text(model, feature_names=['Level'])
+print("\nDecision Tree Structure:\n")
+print(tree_rules)
+
+plt.figure(figsize=(10,6))
+plot_tree(model, feature_names=['Level'], filled=True)
+plt.title("Decision Tree Structure")
+plt.show()
+
+plt.scatter(X, y)
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Decision Tree Regression")
+
+X_grid = np.arange(min(X.values), max(X.values), 0.01).reshape(-1, 1)
+plt.plot(X_grid, model.predict(X_grid))
+
+plt.show()
+
+----------------------------------------------
+#ii. Support Vector Regression (Use Position_Salaries.csv)
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.svm import SVR
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import r2_score
+
+data = pd.read_csv('./Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+sc_X = StandardScaler()
+sc_y = StandardScaler()
+
+X_scaled = sc_X.fit_transform(X)
+y_scaled = sc_y.fit_transform(y.values.reshape(-1, 1))
+
+model = SVR(kernel='rbf')
+model.fit(X_scaled, y_scaled.ravel())
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+level_scaled = sc_X.transform(level)
+
+salary_scaled = model.predict(level_scaled)
+salary = sc_y.inverse_transform(salary_scaled.reshape(-1, 1))
+
+print("Predicted Salary for Level 6.5:", salary)
+
+y_pred_scaled = model.predict(X_scaled)
+y_pred = sc_y.inverse_transform(y_pred_scaled.reshape(-1, 1))
+
+r2 = r2_score(y, y_pred)
+print("R2 Score:", r2)
+
+plt.scatter(X, y)
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("SVR Regression")
+
+X_grid = np.arange(min(X.values), max(X.values), 0.1).reshape(-1, 1)
+X_grid_scaled = sc_X.transform(X_grid)
+
+plt.plot(X_grid, sc_y.inverse_transform(
+    model.predict(X_grid_scaled).reshape(-1, 1)
+))
+plt.show()
+----------------------------------------------------------------------------
+
+#write a python program to implement simpler linear regression to find the student scores based on their study hours.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+data = pd.read_csv('./Student_Performance.csv')
+
+data = data.dropna()
+
+X = data[['Hours Studied']]
+y = data['Scores']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+print("Predicted marks for 9.25 study hours:",model.predict(pd.DataFrame([[9.25]], columns=['Hours Studied'])))
+
+y_pred = model.predict(X_test)
+
+r2 = r2_score(y_test, y_pred)
+print("R² Score:", r2)
+
+
+plt.scatter(X, y)
+plt.xlabel("Hours Studied")
+plt.ylabel("Score")
+plt.title("Study Hours vs Marks")
+
+plt.plot(X, model.predict(X))
+plt.show()
+
+
+----------------------------------------------------------------------------
+
+#write a python program to prepare a prediction model for profit using multiple linear regression.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+data = pd.read_csv('./50_Startups.csv')
+
+data = pd.get_dummies(data, drop_first=True)
+
+X = data.drop('Profit', axis=1)
+y = data['Profit']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+train_r2 = model.score(X_train, y_train)
+test_r2 = model.score(X_test, y_test)
+r2 = r2_score(y_test, y_pred)
+
+print("Training R2:", train_r2)
+print("Testing R2:", test_r2)
+print("R2 Score:", r2)
+
+n = X_test.shape[0]
+p = X_test.shape[1]   
+
+adj_r2 = 1 - ((1 - r2) * (n - 1) / (n - p - 1))
+print("Adjusted R2:", adj_r2)
+
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Profit")
+plt.ylabel("Predicted Profit")
+plt.title("Actual vs Predicted Profit")
+plt.show()
+
+plt.plot(y_test.values, label="Actual")
+plt.plot(y_pred, label="Predicted")
+plt.legend()
+plt.title("Profit Prediction Line Plot")
+plt.show()
+
+---------------------------------------------------------------------------
+
+#3. Consider the given dataset in the Position_Salaries.csv file: 
+a) Implement the Simple linear regression on the dataset. Using scatter plot, 
+show that Simple linear regression is not fitting well on the given data.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv('./Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+model = LinearRegression()
+model.fit(X, y)
+
+plt.scatter(X, y, color='red')
+plt.plot(X, model.predict(X), color='blue')
+plt.xlabel('Level')
+plt.ylabel('Salary')
+plt.title('Simple Linear Regression (Poor Fit)')
+plt.show()
+
+---------------------------------------------------
+
+#b) Apply Polynomial regression on the same data and visualize the results.
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+
+data = pd.read_csv('./Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+ 
+poly = PolynomialFeatures(degree=4)
+X_poly = poly.fit_transform(X)
+
+model = LinearRegression()
+model.fit(X_poly, y)
+
+X_grid = np.arange(X.min().values[0], X.max().values[0], 0.1)
+X_grid = pd.DataFrame(X_grid, columns=['Level'])
+
+plt.scatter(X, y, color='red')
+plt.plot(X_grid, model.predict(poly.transform(X_grid)), color='blue')
+plt.xlabel('Level')
+plt.ylabel('Salary')
+plt.title('Polynomial Regression (Good Fit)')
+plt.show()

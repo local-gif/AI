@@ -1,0 +1,74 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, precision_score, classification_report, confusion_matrix
+
+# Load Dataset
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/User_Data.csv')
+
+# Select Features and Target
+X = data[['Age', 'EstimatedSalary']].values
+y = data['Purchased'].values
+
+# Split Dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+# Feature Scaling
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+# Train KNN Model
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+
+# Prediction
+y_pred = knn.predict(X_test)
+
+# Evaluation Metrics
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+
+print("Accuracy:", accuracy)
+print("Precision:", precision)
+
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+# -------------------------
+# Scatter Plot of Dataset
+# -------------------------
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap='coolwarm')
+plt.xlabel("Age")
+plt.ylabel("Estimated Salary")
+plt.title("User Data Distribution")
+plt.show()
+
+# -------------------------
+# KNN Classification Graph
+# -------------------------
+X_set, y_set = X_train, y_train
+
+X1, X2 = np.meshgrid(
+    np.arange(X_set[:, 0].min() - 1, X_set[:, 0].max() + 1, 0.01),
+    np.arange(X_set[:, 1].min() - 1, X_set[:, 1].max() + 1, 0.01)
+)
+
+plt.contourf(
+    X1, X2,
+    knn.predict(np.array([X1.ravel(), X2.ravel()]).T).reshape(X1.shape),
+    alpha=0.75,
+    cmap='coolwarm'
+)
+
+plt.scatter(X_set[:, 0], X_set[:, 1], c=y_set, edgecolor='k', cmap='coolwarm')
+plt.xlabel('Age')
+plt.ylabel('Estimated Salary')
+plt.title('KNN Classification (Training Set)')
+plt.show()

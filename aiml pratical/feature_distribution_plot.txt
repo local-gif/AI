@@ -1,0 +1,10 @@
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+features = ["sepal_length", "sepal_width", "petal_length", "petal_width"]
+
+for feature in features:
+    plt.figure(figsize=(6,4))
+    sns.boxplot(x="species", y=feature, data=iris)
+    plt.title(f"{feature} Distribution Across Species")
+    plt.show()

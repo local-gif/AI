@@ -1,0 +1,10 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+data = pd.read_csv("/home/fymsc36/Desktop/fymsc36/aiml/csv/iris.csv")
+
+# Scatter plot
+plt.scatter(data['sepal_length'], data['sepal_width'])
+plt.xlabel('Sepal Length')
+plt.ylabel('Sepal Width')
+plt.title('Scatter Plot of Sepal Length vs Sepal Width')
+plt.show()

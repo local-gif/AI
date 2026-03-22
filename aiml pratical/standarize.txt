@@ -1,0 +1,10 @@
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+data = pd.read_csv("/home/fymsc36/Desktop/fymsc36/aiml/csv/Salary_Data.csv")
+scaler = StandardScaler()
+data[['Years of Experience', 'Salary']] = scaler.fit_transform(
+    data[['Years of Experience', 'Salary']]
+)
+
+print(data.head())
+

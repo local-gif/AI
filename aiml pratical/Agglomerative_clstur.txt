@@ -1,0 +1,24 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import AgglomerativeClustering
+X, y = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
+
+print("First 5 Data Points:")
+print(X[:5])
+
+agg = AgglomerativeClustering(n_clusters=4)
+labels = agg.fit_predict(X)
+
+print("\nAgglomerative Cluster Labels (first 10):")
+print(labels[:10])
+
+plt.figure()
+plt.scatter(X[:, 0], X[:, 1])
+plt.title("Original Synthetic Dataset")
+plt.show()
+
+plt.figure()
+plt.scatter(X[:, 0], X[:, 1], c=labels)
+plt.title("Agglomerative Clustering")
+plt.show()

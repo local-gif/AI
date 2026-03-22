@@ -1,0 +1,51 @@
+import heapq
+
+def a_star(graph, start, goal, heuristic):
+    open_list = [(0 + heuristic[start], 0, start)]  # (f, g, node)
+    visited = set()
+    step = 1
+
+    print("A* SEARCH – STEP BY STEP")
+    print("-" * 50)
+
+    while open_list:
+        f, cost, node = heapq.heappop(open_list)
+
+        print(f"Step {step}:")
+        print(f"Selected Node: {node} (g={cost}, h={heuristic[node]}, f={f})")
+
+        if node in visited:
+            print("Already visited, skipping")
+            print("-" * 50)
+            step += 1
+            continue
+
+        visited.add(node)
+        print("Visited:", visited)
+
+        if node == goal:
+            print("Goal reached!")
+            return
+
+        for neighbor, weight in graph[node]:
+            if neighbor not in visited:
+                g_new = cost + weight
+                f_new = g_new + heuristic[neighbor]
+                heapq.heappush(open_list, (f_new, g_new, neighbor))
+                print(f"Added to open list: {neighbor} (g={g_new}, h={heuristic[neighbor]}, f={f_new})")
+
+        print("Open List:", open_list)
+        print("-" * 50)
+        step += 1
+
+
+graph = {
+    'A': [('B', 1), ('C', 3)],
+    'B': [('D', 3)],
+    'C': [('D', 1)],
+    'D': []
+}
+
+heuristic = {'A': 4, 'B': 2, 'C': 2, 'D': 0}
+
+a_star(graph, 'A', 'D', heuristic)

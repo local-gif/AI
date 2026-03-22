@@ -1,0 +1,487 @@
+#Write a python program to implement the k-means algorithm on a synthetic dataset. (Use make_blobs module from sklearn.datasets)  
+
+# Import libraries
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+import numpy as np
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from scipy.stats import mode
+
+# Step 1: Create synthetic dataset
+X, y_true = make_blobs(
+    n_samples=300,
+    centers=4,
+    cluster_std=1.0,
+    random_state=42
+)
+
+# Visualize the synthetic dataset
+plt.figure(figsize=(7,5))
+plt.scatter(X[:, 0], X[:, 1], s=50, c='gray', marker='o')
+plt.title("Synthetic Dataset (make_blobs)")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.show()
+
+# Step 2: Apply K-Means clustering
+kmeans = KMeans(n_clusters=4, random_state=42)
+y_kmeans = kmeans.fit_predict(X)
+
+# Step 3: Map cluster labels to true labels for evaluation
+def map_clusters_to_labels(y_true, y_pred):
+    labels = np.zeros_like(y_pred)
+    for i in np.unique(y_pred):
+        mask = (y_pred == i)
+        labels[mask] = mode(y_true[mask])[0]
+    return labels
+
+y_mapped = map_clusters_to_labels(y_true, y_kmeans)
+
+# Step 4: Evaluation
+print("Accuracy:", accuracy_score(y_true, y_mapped))
+print("\nConfusion Matrix:\n", confusion_matrix(y_true, y_mapped))
+print("\nClassification Report:\n", classification_report(y_true, y_mapped))
+
+# Step 5: Scatter plot of clusters with legend
+plt.figure(figsize=(7,5))
+colors = ['red', 'blue', 'green', 'orange']
+for cluster_id in np.unique(y_kmeans):
+    plt.scatter(
+        X[y_kmeans == cluster_id, 0],
+        X[y_kmeans == cluster_id, 1],
+        s=50,
+        c=colors[cluster_id],
+        label=f'Cluster {cluster_id + 1}'
+    )
+
+# Plot centroids
+plt.scatter(
+    kmeans.cluster_centers_[:, 0],
+    kmeans.cluster_centers_[:, 1],
+    s=200,
+    c='black',
+    marker='X',
+    label='Centroids'
+)
+plt.title("K-Means Clustering with Legend")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.legend()
+plt.show()
+
+# Step 6: Print cluster centers
+print("Cluster Centers:\n", kmeans.cluster_centers_)
+-----------------------------------------------------------------------------
+
+#Write a python program to implement Agglomerative clustering on a synthetic dataset. (Use make_blobs module from sklearn.datasets)
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+from scipy.cluster.hierarchy import dendrogram, linkage
+from scipy.stats import mode
+
+#  Generate synthetic dataset
+X, y_true = make_blobs(
+    n_samples=300,
+    centers=3,
+    cluster_std=1.0,
+    random_state=42
+)
+
+# Step 2: Visualize original dataset
+plt.figure(figsize=(6,5))
+plt.scatter(X[:, 0], X[:, 1], c='gray', s=50)
+plt.title("Original Synthetic Dataset")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.show()
+
+#  Apply Agglomerative Clustering
+agg_cluster = AgglomerativeClustering(
+    n_clusters=3,
+    linkage='ward'
+)
+
+y_pred = agg_cluster.fit_predict(X)
+
+#  Map cluster labels to true labels
+def map_clusters_to_labels(y_true, y_pred):
+    labels = np.zeros_like(y_pred)
+    for i in np.unique(y_pred):
+        mask = (y_pred == i)
+        labels[mask] = mode(y_true[mask])[0]
+    return labels
+
+y_mapped = map_clusters_to_labels(y_true, y_pred)
+
+#  Evaluation Metrics
+print("Accuracy:", accuracy_score(y_true, y_mapped))
+
+print("\nConfusion Matrix:\n", confusion_matrix(y_true, y_mapped))
+
+print("\nClassification Report:\n",
+      classification_report(y_true, y_mapped))
+
+# Compute Cluster Centers (Manually)
+cluster_centers = []
+for i in np.unique(y_pred):
+    cluster_centers.append(X[y_pred == i].mean(axis=0))
+
+cluster_centers = np.array(cluster_centers)
+
+print("\nCluster Centers:\n", cluster_centers)
+
+# Visualize clustered data
+plt.figure(figsize=(6,5))
+colors = ['red', 'blue', 'green']
+
+for cluster_id in np.unique(y_pred):
+    plt.scatter(
+        X[y_pred == cluster_id, 0],
+        X[y_pred == cluster_id, 1],
+        s=50,
+        c=colors[cluster_id],
+        label=f'Cluster {cluster_id + 1}'
+    )
+
+# Plot cluster centers
+plt.scatter(
+    cluster_centers[:, 0],
+    cluster_centers[:, 1],
+    s=200,
+    c='black',
+    marker='X',
+    label='Cluster Centers'
+)
+
+plt.title("Agglomerative Clustering Result")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.legend()
+plt.show()
+-----------------------------------------------------------------------------
+#Consider the given dataset in the Mall_Customers.csv file: 
+#a) Find the optimal number of clusters using the Elbow method. (Plot the graph as Number of clusters versus WCSS)  
+#b) Apply k-means on the given data with optimal value of k (found in (a)).
+
+# Import Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+data = pd.read_csv("Mall_Customers.csv")
+data.columns = data.columns.str.strip()
+print("Dataset Preview:")
+print(data.head())
+
+X = data[['Annual Income (k$)', 'Spending Score (1-100)']].values
+
+sc = StandardScaler()
+X_scaled = sc.fit_transform(X)
+
+wcss = []
+K_range = range(1,11)
+for k in K_range:
+    kmeans = KMeans(n_clusters=k, random_state=42)
+    kmeans.fit(X_scaled)
+    wcss.append(kmeans.inertia_)
+
+plt.figure(figsize=(7,5))
+plt.plot(K_range, wcss, marker='o')
+plt.title("Elbow Method")
+plt.xlabel("Number of clusters (k)")
+plt.ylabel("WCSS")
+plt.xticks(K_range)
+plt.grid(True)
+plt.show()
+
+optimal_k = 5  
+kmeans = KMeans(n_clusters=optimal_k, random_state=42)
+y_kmeans = kmeans.fit_predict(X_scaled)
+
+# Step 5: Visualize clusters
+plt.figure(figsize=(8,6))
+colors = ['red', 'blue', 'green', 'purple', 'orange']
+for cluster_id in range(optimal_k):
+    plt.scatter(
+        X_scaled[y_kmeans == cluster_id, 0],
+        X_scaled[y_kmeans == cluster_id, 1],
+        s=50,
+        c=colors[cluster_id],
+        label=f'Cluster {cluster_id + 1}'
+    )
+
+# Plot centroids
+plt.scatter(
+    kmeans.cluster_centers_[:, 0],
+    kmeans.cluster_centers_[:, 1],
+    s=200, c='black', marker='X', label='Centroids'
+)
+
+plt.title("K-Means Clustering (Mall Customers)")
+plt.xlabel("Annual Income (scaled)")
+plt.ylabel("Spending Score (scaled)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+----------------------------------------------------------------------------
+#Consider the given dataset in the penguins.CSV file: 
+#a) Form clusters using Agglomerative clustering to plot dendrogram. Identify the correct number of clusters from dendrogram.  
+#b) Show all clusters in different colors using a scatter plot. 
+
+# Import libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from scipy.cluster.hierarchy import dendrogram, linkage
+from scipy.stats import mode
+import seaborn as sns
+
+# Load dataset from seaborn
+data = sns.load_dataset("penguins")
+
+# Preprocessing
+# Drop rows with missing values
+data = data.dropna()
+
+# Encode categorical target (species)
+le_species = LabelEncoder()
+data['species_label'] = le_species.fit_transform(data['species'])
+
+# Features for clustering
+X = data[['bill_length_mm','bill_depth_mm','flipper_length_mm','body_mass_g']].values
+
+# Standardize features
+sc = StandardScaler()
+X_scaled = sc.fit_transform(X)
+
+linked = linkage(X_scaled, method='ward')
+plt.figure(figsize=(10,5))
+dendrogram(linked, truncate_mode='level', p=4)
+plt.title("Dendrogram")
+plt.xlabel("Samples")
+plt.ylabel("Distance")
+plt.show()
+
+#  Agglomerative Clustering
+n_clusters = 3  # From dendrogram observation
+agg_clust = AgglomerativeClustering(n_clusters=n_clusters, linkage='ward')  # metric removed
+y_clusters = agg_clust.fit_predict(X_scaled)
+
+#  Map cluster labels to actual species labels
+def map_clusters_to_labels(y_true, y_pred):
+    labels = np.zeros_like(y_pred)
+    for i in np.unique(y_pred):
+        mask = (y_pred == i)
+        labels[mask] = mode(y_true[mask])[0]
+    return labels
+
+y_mapped = map_clusters_to_labels(data['species_label'].values, y_clusters)
+
+# Evaluation
+print("Accuracy:", accuracy_score(data['species_label'], y_mapped))
+print("\nConfusion Matrix:\n", confusion_matrix(data['species_label'], y_mapped))
+print("\nClassification Report:\n", classification_report(data['species_label'], y_mapped, target_names=le_species.classes_))
+
+# Scatter plot of clusters
+plt.figure(figsize=(8,6))
+colors = ['red', 'blue', 'green']
+for cluster_id in range(n_clusters):
+    plt.scatter(
+        X_scaled[y_clusters == cluster_id, 0],  # bill_length_mm
+        X_scaled[y_clusters == cluster_id, 1],  # bill_depth_mm
+        s=50,
+        c=colors[cluster_id],
+        label=f'Cluster {cluster_id + 1}'
+    )
+
+plt.title("Agglomerative Clustering (Penguins Dataset)")
+plt.xlabel("Bill Length (standardized)")
+plt.ylabel("Bill Depth (standardized)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+----------------------------------------------------------------------------------------------
+
+#apriori
+
+
+import pandas as pd
+from mlxtend.frequent_patterns import apriori, association_rules
+
+dataset = [
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread', 'Butter', 'Eggs']
+]
+
+
+from mlxtend.preprocessing import TransactionEncoder
+
+te = TransactionEncoder()
+te_array = te.fit(dataset).transform(dataset)
+
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+frequent_itemsets = apriori(df, min_support=0.5, use_colnames=True)
+
+rules = association_rules(frequent_itemsets, metric="confidence", min_threshold=0.7)
+
+print("Frequent Itemsets:")
+print(frequent_itemsets)
+
+print("\nAssociation Rules:")
+print(rules)
+
+----------------------------------------------------------------------------------------
+#ECLATE
+from itertools import combinations
+import pandas as pd
+
+# Sample Transactions
+transactions = [
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread', 'Butter', 'Eggs']
+]
+
+#  Convert to Vertical Format
+def vertical_format(transactions):
+    vertical_data = {}
+    for tid, transaction in enumerate(transactions):
+        for item in transaction:
+            if item not in vertical_data:
+                vertical_data[item] = set()
+            vertical_data[item].add(tid)
+    return vertical_data
+
+vertical_data = vertical_format(transactions)
+
+#  ECLAT Algorithm
+def eclat(prefix, items, min_support, freq_itemsets):
+    while items:
+        item, tidset = items.pop()
+        support = len(tidset)
+
+        if support >= min_support:
+            new_prefix = prefix + [item]
+            freq_itemsets.append((new_prefix, support))
+
+            new_items = []
+            for other_item, other_tidset in items:
+                intersection = tidset & other_tidset
+                if len(intersection) >= min_support:
+                    new_items.append((other_item, intersection))
+
+            eclat(new_prefix, new_items, min_support, freq_itemsets)
+
+#  Generate Frequent Itemsets
+min_support = 3
+freq_itemsets = []
+
+items = list(vertical_data.items())
+eclat([], items, min_support, freq_itemsets)
+
+print("Frequent Itemsets:")
+for itemset, support in freq_itemsets:
+    print(itemset, "Support Count:", support)
+
+#  Convert to Dictionary
+freq_dict = {}
+for itemset, support in freq_itemsets:
+    freq_dict[frozenset(itemset)] = support
+
+# Generate Association Rules
+
+min_confidence = 0.7
+total_transactions = len(transactions)
+
+rules_list = []
+
+for itemset in freq_dict:
+    if len(itemset) > 1:
+        for i in range(1, len(itemset)):
+            for antecedent in combinations(itemset, i):
+                antecedent = frozenset(antecedent)
+                consequent = itemset - antecedent
+
+                if antecedent in freq_dict and consequent in freq_dict:
+
+                    support_itemset = freq_dict[itemset] / total_transactions
+                    support_antecedent = freq_dict[antecedent] / total_transactions
+                    support_consequent = freq_dict[consequent] / total_transactions
+
+                    confidence = support_itemset / support_antecedent
+                    lift = confidence / support_consequent
+
+                    if confidence >= min_confidence:
+                        rules_list.append([
+                            list(antecedent),
+                            list(consequent),
+                            round(support_antecedent,2),
+                            round(support_consequent,2),
+                            round(support_itemset,2),
+                            round(confidence,2),
+                            round(lift,2)
+                        ])
+
+rules_df = pd.DataFrame(rules_list, columns=[
+    "antecedents",
+    "consequents",
+    "antecedent support",
+    "consequent support",
+    "support",
+    "confidence",
+    "lift"
+])
+
+print("\nAssociation Rules:")
+print(rules_df)
+--------------------------------------------------------------------------------------------
+#FP-GROTH
+
+
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import fpgrowth, association_rules
+
+transactions = [
+    ['Milk', 'Bread', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread'],
+    ['Milk', 'Butter'],
+    ['Bread', 'Butter'],
+    ['Milk', 'Bread', 'Butter', 'Eggs']
+]
+
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+frequent_itemsets = fpgrowth(df, min_support=0.5, use_colnames=True)
+
+rules = association_rules(frequent_itemsets, metric="confidence", min_threshold=0.7)
+
+print("Frequent Itemsets:")
+print(frequent_itemsets)
+
+print("\nAssociation Rules:")
+print(rules)
+

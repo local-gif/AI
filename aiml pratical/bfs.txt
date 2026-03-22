@@ -1,0 +1,43 @@
+from collections import deque
+
+def bfs(graph, start):
+    visited = set([start])
+    queue = deque([start])
+    step = 1
+
+    print("Initial State")
+    print("Queue:", list(queue))
+    print("Visited:", visited)
+    print("-" * 40)
+
+    while queue:
+        print(f"Step {step}:")
+
+        node = queue.popleft()
+        print("Dequeued:", node)
+
+        print("Output:", node)
+        
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+                print(f"Enqueued: {neighbor}")
+
+        print("Queue now:", list(queue))
+        print("Visited now:", visited)
+        print("-" * 40)
+
+        step += 1
+
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+bfs(graph, 'A')

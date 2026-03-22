@@ -1,0 +1,14 @@
+import pandas as pd
+from sklearn.preprocessing import OneHotEncoder
+data = pd.read_csv("/home/fymsc36/Desktop/fymsc36/aiml/csv/iris.csv")
+
+ohe = OneHotEncoder(sparse_output=False)
+encoded = ohe.fit_transform(data[['species']])
+
+encoded_df = pd.DataFrame(
+    encoded,
+    columns=ohe.get_feature_names_out(['species'])
+)
+
+print("One Hot Encoded Output:")
+print(encoded_df.head())

@@ -1,0 +1,15 @@
+import pandas as pd
+from sklearn.impute import SimpleImputer
+
+data = pd.read_csv("/home/fymsc36/Desktop/fymsc36/aiml/csv/iris.csv")
+
+print("Null values before:")
+print(data.isnull().sum())
+
+imputer = SimpleImputer(strategy='mean')
+data[['sepal_length','sepal_width','petal_length','petal_width']] = \
+    imputer.fit_transform(data[['sepal_length','sepal_width','petal_length','petal_width']])
+
+print("\nNull values after:")
+print(data.isnull().sum())
+

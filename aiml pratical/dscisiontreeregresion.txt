@@ -1,0 +1,27 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.tree import DecisionTreeRegressor
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+model = DecisionTreeRegressor(random_state=0)
+model.fit(X, y)
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+
+print("Prediction for Level 6.5:", model.predict(level))
+
+plt.scatter(X, y)
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("Decision Tree Regression")
+
+X_grid = np.arange(min(X.values), max(X.values), 0.01).reshape(-1, 1)
+plt.plot(X_grid, model.predict(X_grid))
+
+plt.show()

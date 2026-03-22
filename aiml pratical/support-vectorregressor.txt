@@ -1,0 +1,39 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.svm import SVR
+from sklearn.preprocessing import StandardScaler
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/Position_Salaries.csv')
+
+X = data[['Level']]
+y = data['Salary']
+
+sc_X = StandardScaler()
+sc_y = StandardScaler()
+
+X_scaled = sc_X.fit_transform(X)
+y_scaled = sc_y.fit_transform(y.values.reshape(-1, 1))
+
+model = SVR(kernel='rbf')
+model.fit(X_scaled, y_scaled.ravel())
+
+level = pd.DataFrame([[6.5]], columns=['Level'])
+level_scaled = sc_X.transform(level)
+
+salary_scaled = model.predict(level_scaled)
+salary = sc_y.inverse_transform(salary_scaled.reshape(-1, 1))
+
+print("Predicted Salary for Level 6.5:", salary)
+
+plt.scatter(X, y)
+plt.xlabel("Level")
+plt.ylabel("Salary")
+plt.title("SVR Regression")
+
+X_grid = np.arange(min(X.values), max(X.values), 0.1).reshape(-1, 1)
+X_grid_scaled = sc_X.transform(X_grid)
+
+plt.plot(X_grid, sc_y.inverse_transform(model.predict(X_grid_scaled).reshape(-1, 1)))
+plt.show()

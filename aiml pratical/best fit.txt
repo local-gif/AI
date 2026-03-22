@@ -1,0 +1,51 @@
+import heapq
+
+def best_first_search(graph, start, goal, heuristic):
+    visited = set()
+    pq = [(heuristic[start], start)]
+    step = 1
+
+    print("BEST FIRST SEARCH – STEP BY STEP")
+    print("-" * 40)
+
+    while pq:
+        print(f"Step {step}:")
+
+        h, node = heapq.heappop(pq)
+        print(f"Selected Node: {node} (Heuristic = {h})")
+
+        if node in visited:
+            print("Already visited, skipping")
+            print("-" * 40)
+            continue
+
+        visited.add(node)
+        print("Visited:", visited)
+
+        if node == goal:
+            print("Goal node reached!")
+            return
+
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                heapq.heappush(pq, (heuristic[neighbor], neighbor))
+                print(f"Added to queue: {neighbor} (h={heuristic[neighbor]})")
+
+        print("Priority Queue:", pq)
+        print("-" * 40)
+
+        step += 1
+
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D'],
+    'C': ['E'],
+    'D': [],
+    'E': []
+}
+
+heuristic = {'A': 5, 'B': 3, 'C': 4, 'D': 2, 'E': 0}
+
+best_first_search(graph, 'A', 'E', heuristic)
+

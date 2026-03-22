@@ -1,0 +1,47 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/housing_price_data.csv')
+
+X = data[['area', 'bedrooms', 'bathrooms', 'parking']]
+y = data['price']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_train_pred = model.predict(X_train)
+y_test_pred = model.predict(X_test)
+
+r2_train = r2_score(y_train, y_train_pred)
+r2_test = r2_score(y_test, y_test_pred)
+
+n = X_test.shape[0]
+p = X_test.shape[1]
+
+adjusted_r2 = 1 - (1 - r2_test) * (n - 1) / (n - p - 1)
+
+print("Training R2:", r2_train)
+print("Testing R2:", r2_test)
+print("Adjusted R2:", adjusted_r2)
+
+plt.figure(figsize=(6,4))
+plt.scatter(y_test, y_test_pred)
+plt.xlabel("Actual Price")
+plt.ylabel("Predicted Price")
+plt.title("Scatter Plot: Actual vs Predicted")
+plt.show()
+
+plt.figure(figsize=(6,4))
+plt.plot(y_test.values, marker='o', label="Actual")
+plt.plot(y_test_pred, marker='x', label="Predicted")
+plt.legend()
+plt.title("Line Plot: Actual vs Predicted")
+plt.show()

@@ -1,0 +1,40 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.cluster import AgglomerativeClustering
+
+df = pd.read_csv("/home/fymsc36/Desktop/fymsc36/aiml/csv/penguins.csv")
+
+df = df.dropna()
+
+X = df[["bill_length_mm", "bill_depth_mm", 
+        "flipper_length_mm", "body_mass_g"]]
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+linked = linkage(X_scaled, method='ward')
+
+plt.figure(figsize=(10, 6))
+dendrogram(linked)
+plt.title("Dendrogram")
+plt.xlabel("Data Points")
+plt.ylabel("Distance")
+plt.show()
+
+model = AgglomerativeClustering(n_clusters=3, linkage='ward')
+clusters = model.fit_predict(X_scaled)
+
+df["Cluster"] = clusters
+
+plt.figure()
+plt.scatter(df["bill_length_mm"], 
+            df["flipper_length_mm"], 
+            c=df["Cluster"])
+plt.xlabel("Bill Length (mm)")
+plt.ylabel("Flipper Length (mm)")
+plt.title("Agglomerative Clustering")
+plt.show()
+
+print(df[["species", "Cluster"]].head(20))

@@ -1,0 +1,41 @@
+def water_jug():
+    jugA, jugB = 0, 0
+    capacityA, capacityB = 4, 3
+
+    visited = set()
+    stack = [(jugA, jugB)]
+    step = 1
+
+    while stack:
+        jugA, jugB = stack.pop()
+
+        if (jugA, jugB) in visited:
+            continue
+
+        visited.add((jugA, jugB))
+
+        print(f"Step {step}:")
+        print(f"Jug A = {jugA}, Jug B = {jugB}")
+        print("-" * 30)
+
+        if jugA == 2:
+            print("Target achieved: Jug A has 2 liters")
+            return
+
+        step += 1
+
+        # Possible operations
+        stack.extend([
+            (capacityA, jugB),   
+            (jugA, capacityB),  
+            (0, jugB),           
+            (jugA, 0),         
+            (jugA - min(jugA, capacityB - jugB),
+             jugB + min(jugA, capacityB - jugB)),
+            
+            (jugA + min(jugB, capacityA - jugA),
+             jugB - min(jugB, capacityA - jugA))
+        ])
+
+water_jug()
+

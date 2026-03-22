@@ -1,0 +1,62 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/housing_price_data.csv')
+
+data['area'] = data['area'].fillna(data['area'].median())
+data['price'] = data['price'].fillna(data['price'].median())
+
+for col in ['bedrooms', 'bathrooms']:
+    if col in data.columns:
+        data[col] = data[col].fillna(data[col].median())
+
+data['price'] = np.log1p(data['price'])
+
+features = ['area']
+for col in ['bedrooms', 'bathrooms']:
+    if col in data.columns:
+        features.append(col)
+
+X = data[features]
+
+if 'location' in data.columns:
+    X = pd.get_dummies(X.join(data['location']), drop_first=True)
+
+y = data['price']
+
+scaler = MinMaxScaler()
+X_scaled = scaler.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_scaled, y, test_size=0.2, random_state=42
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("R2 Score:", r2_score(y_test, y_pred))
+print("MAE:", mean_absolute_error(y_test, y_pred))
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("RMSE:", np.sqrt(mean_squared_error(y_test, y_pred)))
+
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual")
+plt.ylabel("Predicted")
+plt.title("Actual vs Predicted")
+plt.show()
+
+plt.figure(figsize=(6,4))
+plt.plot(y_test.values, marker='o', label="Actual")
+plt.plot(y_pred, marker='x', label="Predicted")
+plt.legend()
+plt.title("Line Plot: Actual vs Predicted")
+plt.show()
+

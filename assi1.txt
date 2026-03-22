@@ -1,0 +1,532 @@
+#write a python program to implement simple chatbot
+def chatbot():
+    print("Chatbot: Hello! I am a simple chatbot.")
+    print("Chatbot: Type 'bye' to exit.")
+
+    while True:
+        user_input = input("You: ").lower()
+
+        if user_input == "Hi" or user_input == "hello":
+            print("Chatbot: Hello! How can I help you?")
+
+        elif "How are you" in user_input:
+            print("Chatbot: I'm doing great! Thanks for asking.")
+
+        elif "What is your name" in user_input:
+            print("Chatbot: You can call me AI Chatbot.")
+
+        elif "I need a help" in user_input:
+            print("Chatbot: I can greet you and answer simple questions.")
+
+        elif user_input == "Bye":
+            print("Chatbot: Goodbye! Have a nice day.")
+            break
+
+        else:
+            print("Chatbot: Sorry, I don't understand that.")
+
+chatbot()
+-------------------------------------------------------------------------
+#write python program to implement Breadth first search traversal.
+
+from collections import deque
+
+def bfs(graph, start):
+    visited = set()
+    queue = deque()
+
+    visited.add(start)
+    queue.append(start)
+
+    step = 1
+    while queue:
+        print(f"\nStep {step}:")
+        print("Queue before pop:", list(queue))
+
+        vertex = queue.popleft()
+        print("Visited Node:", vertex)
+        print("Visited Set:", visited)
+
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+                print(f"  → {neighbor} added to queue")
+
+        print("Queue after processing:", list(queue))
+        step += 1
+
+    print("\nFinal BFS Traversal Completed")
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': ['F'],
+    'F': []
+}
+
+bfs(graph, 'A')
+--------------------------------------------------------------------------------
+#write a python program to implement Depth First Search Traversal
+
+def dfs(graph, start, visited=None):
+    if visited is None:
+        visited = set()
+
+
+    print(f"Entering dfs({start})")
+
+    visited.add(start)
+    print(f"Visited {start}")
+    print(f"Current visited set: {visited}")
+
+    for adj in graph[start]:
+        print(f"Checking neighbor {adj} of {start}")
+
+        if adj not in visited:
+            print(f"→ {adj} not visited, calling dfs({adj})")
+            dfs(graph, adj, visited)
+        else:
+            print(f"→ {adj} already visited")
+
+graph = {
+    1: [2, 3],
+    2: [4, 5],
+    3: [8,9],
+    4: [6,7],
+    5: [],
+    6: [],
+    7: [],
+    8: [],
+    9: []
+}
+
+
+print("DFS Traversal:")
+print("---------------------------------")
+
+dfs(graph, 1)
+
+----------------------------------------------------------------------------
+#Write a python program to implement a Water Jug Problem. ( Consider two jugs A and B , the capacity of A is four and the capacity of B is 3 , the target value is 2)
+def water_jug_problem():
+
+    A = 0
+    B = 0
+
+    capA = 4
+    capB = 3
+
+    print("WATER JUG PROBLEM")
+    print("Jug A Capacity:", capA, "Liters")
+    print("Jug B Capacity:", capB, "Liters")
+    print("Target: 2 Liters\n")
+
+    print("Initial State:")
+    print(f"A = {A}, B = {B}\n")
+
+    B = capB
+    print("Step 1: Fill Jug B")
+    print(f"A = {A}, B = {B}\n")
+
+    pour = min(B, capA - A)
+    A += pour
+    B -= pour
+    print("Step 2: Pour water from Jug B to Jug A")
+    print(f"A = {A}, B = {B}\n")
+
+    B = capB
+    print("Step 3: Fill Jug B again")
+    print(f"A = {A}, B = {B}\n")
+
+    pour = min(B, capA - A)
+    A += pour
+    B -= pour
+    print("Step 4: Pour water from Jug B to Jug A")
+    print(f"A = {A}, B = {B}\n")
+
+    if B == 2 or A == 2:
+        print("Target Achieved!")
+        print("Exactly 2 liters of water is obtained.")
+
+water_jug_problem()
+
+----------------------------------------------------------------------------
+#write a python program to implement missioaries and cannibals problem.
+from collections import deque
+
+def is_valid(state):
+    M_left, C_left, boat = state
+    M_right = 3 - M_left
+    C_right = 3 - C_left
+
+    if M_left < 0 or C_left < 0 or M_left > 3 or C_left > 3:
+        return False
+
+    if (M_left > 0 and C_left > M_left):
+        return False
+    if (M_right > 0 and C_right > M_right):
+        return False
+
+    return True
+
+
+def get_next_states(state):
+    M_left, C_left, boat = state
+    moves = [(2,0), (0,2), (1,1), (1,0), (0,1)]
+    next_states = []
+
+    for m, c in moves:
+        if boat == 0:
+            new_state = (M_left - m, C_left - c, 1)
+        else:
+            new_state = (M_left + m, C_left + c, 0)
+
+        if is_valid(new_state):
+            next_states.append(new_state)
+
+    return next_states
+
+
+def missionaries_cannibals():
+    start = (3, 3, 0)
+    goal = (0, 0, 1)
+
+    queue = deque([(start, [])])
+    visited = set()
+    step = 1
+
+    print("Missionaries and Cannibals Problem (Step-by-Step BFS)\n")
+
+    while queue:
+        state, path = queue.popleft()
+        M, C, boat = state
+
+        print(f"Step {step}:")
+        print(f"Current State -> Left(M={M}, C={C}), Boat={'Left' if boat==0 else 'Right'}")
+
+        step += 1
+
+        if state == goal:
+            print("\n🎯 Goal State Reached!\n")
+            print("Solution Path:\n")
+            for i, s in enumerate(path + [state]):
+                M, C, b = s
+                print(
+                    f"Step {i}: "
+                    f"Left(M={M}, C={C}) | "
+                    f"Right(M={3-M}, C={3-C}) | "
+                    f"Boat={'Left' if b==0 else 'Right'}"
+                )
+            return
+
+        if state not in visited:
+            visited.add(state)
+            print("Next Possible Valid States:")
+            for next_state in get_next_states(state):
+                print("  ", next_state)
+                queue.append((next_state, path + [state]))
+
+        print("-" * 50)
+
+    print("No solution found")
+
+missionaries_cannibals()
+-----------------------------------------------------------------------------------------------
+
+#write a python to implement A* search.
+import heapq
+
+def a_star(graph, heuristic, start, goal):
+    open_list = []
+    heapq.heappush(open_list, (heuristic[start], start))
+
+    g_cost = {start: 0}
+    parent = {start: None}
+    step = 1
+
+    print("A* Search Algorithm (Step-by-Step Execution)\n")
+
+    while open_list:
+        print(f"\nStep {step}:")
+        print("Open List:", open_list)
+
+        f, current = heapq.heappop(open_list)
+        print(f"Selected Node: {current}")
+        print(f"g({current}) = {g_cost[current]}, h({current}) = {heuristic[current]}, f({current}) = {f}")
+
+        if current == goal:
+            print("\nGoal reached!")
+            path = []
+            while current:
+                path.append(current)
+                current = parent[current]
+            path.reverse()
+            print("Final Path:", path)
+            return path
+
+        print(f"Expanding neighbors of {current}:")
+
+        for neighbor, cost in graph[current]:
+            tentative_g = g_cost[current] + cost
+
+            if neighbor not in g_cost or tentative_g < g_cost[neighbor]:
+                g_cost[neighbor] = tentative_g
+                f_cost = tentative_g + heuristic[neighbor]
+                heapq.heappush(open_list, (f_cost, neighbor))
+                parent[neighbor] = current
+
+                print(
+                    f"  Neighbor: {neighbor}, "
+                    f"Cost: {cost}, "
+                    f"g({neighbor}) = {tentative_g}, "
+                    f"h({neighbor}) = {heuristic[neighbor]}, "
+                    f"f({neighbor}) = {f_cost}"
+                )
+
+        step += 1
+
+    print("\nGoal not reachable")
+    return None
+
+
+# Graph representation
+graph = {
+    'A': [('B', 1), ('C', 3)],
+    'B': [('D', 3), ('E', 1)],
+    'C': [('F', 5)],
+    'D': [],
+    'E': [('G', 2)],
+    'F': [('G', 2)],
+    'G': []
+}
+
+# Heuristic values
+heuristic = {
+    'A': 7,
+    'B': 6,
+    'C': 4,
+    'D': 3,
+    'E': 2,
+    'F': 4,
+    'G': 0
+}
+
+# Function call
+path = a_star(graph, heuristic, 'A', 'G')
+print("\nPath found by A*:", path)
+------------------------------------------------------------------------
+
+##write a python program to implement best first search treaversal.
+import heapq
+
+def best_first_search(graph, heuristic, start, goal):
+    visited = set()
+    priority_queue = []
+    step = 1
+
+    heapq.heappush(priority_queue, (heuristic[start], start))
+
+    print("Best First Search (Step-by-Step Execution)\n")
+
+    while priority_queue:
+        print(f"\nStep {step}:")
+        print("Priority Queue:", priority_queue)
+
+        h, current = heapq.heappop(priority_queue)
+        print(f"Selected Node: {current} (Heuristic = {h})")
+
+        if current in visited:
+            print(f"{current} already visited, skipping.")
+            continue
+
+        visited.add(current)
+        print("Visited Nodes:", visited)
+
+        if current == goal:
+            print("\nGoal reached successfully!")
+            return
+
+        print(f"Expanding neighbors of {current}:")
+        for neighbor in graph[current]:
+            if neighbor not in visited:
+                heapq.heappush(priority_queue, (heuristic[neighbor], neighbor))
+                print(f"  Added {neighbor} with heuristic {heuristic[neighbor]}")
+
+        step += 1
+
+    print("\nGoal not found")
+
+
+# Graph representation
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': ['G'],
+    'F': [],
+    'G': []
+}
+
+# Heuristic values
+heuristic = {
+    'A': 6,
+    'B': 4,
+    'C': 5,
+    'D': 3,
+    'E': 2,
+    'F': 4,
+    'G': 0
+}
+
+# Function call
+best_first_search(graph, heuristic, 'A', 'G')
+---------------------------------------------------------------------------------------------
+
+#write a python program to implement a AO* search
+import math
+
+class Node:
+    def __init__(self, name, heuristic):
+        self.name = name
+        self.h = heuristic          # Heuristic value
+        self.children = []          # [(child_nodes, cost)]
+        self.solved = False
+
+    def add_children(self, child_nodes, cost):
+        self.children.append((child_nodes, cost))
+
+
+def ao_star(node):
+    print(f"\nEvaluating Node: {node.name}")
+
+    # If node has no children, it's a terminal node
+    if not node.children:
+        node.solved = True
+        print(f"Node {node.name} is a terminal node with cost {node.h}")
+        return node.h
+
+    min_cost = math.inf
+    best_children = None
+
+    # Evaluate all AND–OR options
+    for child_set, cost in node.children:
+        total_cost = cost
+        print(f"  Checking children {[c.name for c in child_set]} with base cost {cost}")
+
+        for child in child_set:
+            total_cost += ao_star(child)
+
+        print(f"  Total cost for this option: {total_cost}")
+
+        if total_cost < min_cost:
+            min_cost = total_cost
+            best_children = child_set
+
+    node.h = min_cost
+    node.solved = True
+
+    print(f"Best cost for node {node.name} = {node.h}")
+    print(f"Best children chosen: {[c.name for c in best_children]}")
+    return node.h
+
+
+# -------- Graph Definition --------
+
+A = Node('A', 10)
+B = Node('B', 4)
+C = Node('C', 6)
+D = Node('D', 3)
+E = Node('E', 5)
+F = Node('F', 2)
+G = Node('G', 0)
+
+# AND–OR relationships
+A.add_children([B, C], 2)     # AND node
+A.add_children([D], 3)        # OR node
+B.add_children([E, F], 1)
+C.add_children([G], 2)
+
+# -------- AO* Execution --------
+
+print("AO* Search Algorithm (Step-by-Step Execution)")
+final_cost = ao_star(A)
+
+print("\nFinal Solution Cost from Start Node A:", final_cost)
+---------------------------------------------------------------------------
+
+#write a python program to implement a branch and bound search.
+import heapq
+
+def branch_and_bound(graph, start, goal):
+    # Priority queue: (path_cost, path)
+    pq = []
+    heapq.heappush(pq, (0, [start]))
+
+    best_cost = float('inf')
+    best_path = None
+    step = 1
+
+    print("Branch and Bound Search (Step-by-Step Execution)\n")
+
+    while pq:
+        cost, path = heapq.heappop(pq)
+        current = path[-1]
+
+        print(f"Step {step}:")
+        print(f"Current Path: {path}")
+        print(f"Path Cost: {cost}")
+
+        # Bounding condition
+        if cost >= best_cost:
+            print(" Pruned (cost exceeds current best)")
+            print("-" * 50)
+            step += 1
+            continue
+
+        # Goal test
+        if current == goal:
+            best_cost = cost
+            best_path = path
+            print("Goal reached!")
+            print(f"New Best Cost: {best_cost}")
+            print("-" * 50)
+            step += 1
+            continue
+
+        # Branching
+        print(f"Expanding node: {current}")
+        for neighbor, edge_cost in graph[current]:
+            if neighbor not in path:
+                new_cost = cost + edge_cost
+                new_path = path + [neighbor]
+                heapq.heappush(pq, (new_cost, new_path))
+                print(f"  Added Path: {new_path} | Cost: {new_cost}")
+
+        print("-" * 50)
+        step += 1
+
+    print("\n Optimal Path Found:")
+    print("Path:", best_path)
+    print("Cost:", best_cost)
+    return best_path, best_cost
+
+graph = {
+    'A': [('B', 2), ('C', 4)],
+    'B': [('D', 7), ('E', 3)],
+    'C': [('F', 5)],
+    'D': [],
+    'E': [('G', 1)],
+    'F': [('G', 2)],
+    'G': []
+}
+
+branch_and_bound(graph, 'A', 'G')
+
+------------------------------------------------------------------------------
+
+
+

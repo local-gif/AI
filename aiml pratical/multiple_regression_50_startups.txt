@@ -1,0 +1,38 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score
+
+data = pd.read_csv('/home/fymsc36/Desktop/fymsc36/aiml/csv/50_Startups.csv')
+
+data = pd.get_dummies(data, drop_first=True)
+
+X = data.drop('Profit', axis=1)
+y = data['Profit']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0
+)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Training R2:", model.score(X_train, y_train))
+print("Testing R2:", model.score(X_test, y_test))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+plt.scatter(y_test, y_pred)
+plt.xlabel("Actual Profit")
+plt.ylabel("Predicted Profit")
+plt.title("Actual vs Predicted Profit")
+plt.show()
+
+plt.plot(y_test.values, label="Actual")
+plt.plot(y_pred, label="Predicted")
+plt.legend()
+plt.title("Profit Prediction Line Plot")
+plt.show()

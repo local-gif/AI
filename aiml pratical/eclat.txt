@@ -1,0 +1,81 @@
+import pandas as pd
+from itertools import combinations
+
+dataset = [
+    ['beer', 'wine', 'cheese'],
+    ['beer', 'potato chips'],
+    ['eggs', 'flour', 'butter', 'cheese'],
+    ['eggs', 'flour', 'butter', 'beer', 'potato chips'],
+    ['wine', 'cheese'],
+    ['potato chips'],
+    ['eggs', 'flour', 'butter', 'wine', 'cheese'],
+    ['eggs', 'flour', 'butter', 'beer', 'potato chips'],
+    ['wine', 'beer'],
+    ['beer', 'potato chips'],
+    ['butter', 'eggs'],
+    ['beer', 'potato chips'],
+    ['flour', 'eggs'],
+    ['beer', 'potato chips'],
+    ['eggs', 'flour', 'butter', 'wine', 'cheese'],
+    ['beer', 'wine', 'potato chips', 'cheese'],
+    ['wine', 'cheese'],
+    ['beer', 'potato chips'],
+    ['wine', 'cheese'],
+    ['beer', 'potato chips']
+]
+
+min_support = 0.2
+min_confidence = 0.6
+
+transactions = list(map(set, dataset))
+items = sorted(set(item for transaction in dataset for item in transaction))
+
+vertical_data = {}
+for item in items:
+    vertical_data[item] = set(i for i, t in enumerate(transactions) if item in t)
+
+def eclat(prefix, items, freq_itemsets):
+    while items:
+        item, tidset = items.pop()
+        support = len(tidset) / len(transactions)
+        if support >= min_support:
+            new_prefix = prefix + [item]
+            freq_itemsets.append((new_prefix, support))
+            new_items = []
+            for other_item, other_tidset in items:
+                intersection = tidset & other_tidset
+                new_items.append((other_item, intersection))
+            eclat(new_prefix, new_items, freq_itemsets)
+
+freq_itemsets = []
+eclat([], list(vertical_data.items()), freq_itemsets)
+
+print("Frequent Itemsets:")
+for itemset, support in freq_itemsets:
+    print(itemset, "Support:", round(support, 2))
+
+print("\nAssociation Rules:")
+
+rules = []
+
+for itemset, support in freq_itemsets:
+    if len(itemset) > 1:
+        for i in range(1, len(itemset)):
+            for antecedent in combinations(itemset, i):
+                antecedent = set(antecedent)
+                consequent = set(itemset) - antecedent
+                antecedent_support = next(s for items, s in freq_itemsets if set(items) == antecedent)
+                confidence = support / antecedent_support
+                lift = confidence / next(s for items, s in freq_itemsets if set(items) == consequent)
+                if confidence >= min_confidence:
+                    rules.append((antecedent, consequent, support, confidence, lift))
+
+rules = sorted(rules, key=lambda x: x[4], reverse=True)
+
+print("\nTop 6 Rules:")
+for rule in rules[:6]:
+    print("Antecedent:", rule[0],
+          "Consequent:", rule[1],
+          "Support:", round(rule[2], 2),
+          "Confidence:", round(rule[3], 2),
+          "Lift:", round(rule[4], 2))

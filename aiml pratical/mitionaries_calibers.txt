@@ -1,0 +1,45 @@
+def is_valid(state):
+    m, c = state
+    return (0 <= m <= 3 and 0 <= c <= 3 and
+            (m == 0 or m >= c) and
+            (3 - m == 0 or 3 - m >= 3 - c))
+
+def solve():
+    visited = set()
+    stack = [((3, 3), 'L', [])]  # state, side, path
+    step = 1
+
+    while stack:
+        (m, c), side, path = stack.pop()
+
+        if (m, c, side) in visited:
+            continue
+
+        visited.add((m, c, side))
+        print(f"Step {step}:")
+        print(f"Current State: Missionaries={m}, Cannibals={c}, Side={side}")
+        print(f"Path so far: {path}")
+        print("-" * 40)
+        step += 1
+
+        if m == 0 and c == 0 and side == 'R':
+            print(" Solution Found!")
+            print("Final Path:", path + [((m, c), side)])
+            return
+
+       
+        moves = [(1,0), (2,0), (0,1), (0,2), (1,1)]
+
+        for dm, dc in moves:
+            if side == 'L':
+                new_state = (m - dm, c - dc)
+                new_side = 'R'
+            else:
+                new_state = (m + dm, c + dc)
+                new_side = 'L'
+
+            if is_valid(new_state):
+                stack.append((new_state, new_side, path + [((m, c), side)]))
+
+solve()
+

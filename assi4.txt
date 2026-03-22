@@ -1,0 +1,703 @@
+#1. Write a python program to implement following classification algorithms 
+on a given Dataset:  
+
+# Load datasetimport pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix, accuracy_score, roc_curve, auc, classification_report
+
+data = pd.read_csv("Social_Network_Ads.csv")
+
+X = data[['Age', 'EstimatedSalary']]
+y = data['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+-----------------------------------------------------------------------------
+
+# Q1)i) Gaussian Naive Bayes with Decision Boundary
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report, roc_curve, auc
+from matplotlib.colors import ListedColormap
+
+dataset = pd.read_csv("Social_Network_Ads.csv")
+
+X = dataset[['Age', 'EstimatedSalary']]
+y = dataset['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+nb = GaussianNB()
+nb.fit(X_train, y_train)
+
+y_pred_nb = nb.predict(X_test)
+y_prob_nb = nb.predict_proba(X_test)[:, 1]
+
+print("Naive Bayes Accuracy:", accuracy_score(y_test, y_pred_nb))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred_nb))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred_nb))
+
+fpr, tpr, _ = roc_curve(y_test, y_prob_nb)
+roc_auc = auc(fpr, tpr)
+
+plt.figure()
+plt.plot(fpr, tpr, label="Naive Bayes AUC = %.2f" % roc_auc)
+plt.plot([0,1],[0,1],'k--')
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.legend()
+plt.title("ROC Curve - Gaussian NB")
+plt.grid(True)
+plt.show()
+
+cv_nb = cross_val_score(nb, X_train, y_train, cv=5)
+print("Naive Bayes CV Accuracy:", cv_nb.mean())
+
+X_set, y_set = X_test, y_test.values
+
+X1, X2 = np.meshgrid(
+    np.arange(start=X_set[:, 0].min() - 1,
+              stop=X_set[:, 0].max() + 1,
+              step=0.01),
+    np.arange(start=X_set[:, 1].min() - 1,
+              stop=X_set[:, 1].max() + 1,
+              step=0.01)
+)
+
+plt.figure()
+plt.contourf(
+    X1, X2,
+    nb.predict(np.array([X1.ravel(), X2.ravel()]).T).reshape(X1.shape),
+    alpha=0.3
+)
+
+for i, j in enumerate(np.unique(y_set)):
+    plt.scatter(
+        X_set[y_set == j, 0],
+        X_set[y_set == j, 1],
+        label=f"Class {j}"
+    )
+
+plt.xlabel("Age (Scaled)")
+plt.ylabel("Estimated Salary (Scaled)")
+plt.title("Gaussian Naive Bayes")
+plt.legend()
+plt.grid(True)
+plt.show()
+-----------------------------------------------------------------------
+
+# MultinomialNB with Discrete Dataset
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report, roc_curve, auc
+
+X = np.array([
+    [0,0], [0,1], [1,0], [1,1], [2,2], [2,1],
+    [0,2], [1,2], [2,0], [0,1], [1,1], [2,2],
+    [0,0], [2,1], [1,0], [1,2], [0,2], [2,0]
+])
+
+y = np.array([
+    0,0,0,1,1,1,
+    0,1,1,0,1,1,
+    0,1,0,1,0,1
+])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+nb = MultinomialNB()
+nb.fit(X_train, y_train)
+
+y_pred = nb.predict(X_test)
+y_prob = nb.predict_proba(X_test)[:, 1]
+
+print("Naive Bayes Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+roc_auc = auc(fpr, tpr)
+
+plt.figure()
+plt.plot(fpr, tpr, label="AUC = %.2f" % roc_auc)
+plt.plot([0, 1], [0, 1], 'k--')
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("ROC Curve - MultinomialNB")
+plt.legend()
+plt.show()
+
+X_set, y_set = X_test, y_test
+
+X1, X2 = np.meshgrid(
+    np.arange(start=X_set[:, 0].min() - 1,
+              stop=X_set[:, 0].max() + 1,
+              step=0.01),
+    np.arange(start=X_set[:, 1].min() - 1,
+              stop=X_set[:, 1].max() + 1,
+              step=0.01)
+)
+
+Z = nb.predict(np.array([X1.ravel(), X2.ravel()]).T)
+Z = Z.reshape(X1.shape)
+
+plt.figure()
+plt.contourf(X1, X2, Z, alpha=0.3, cmap=plt.cm.RdYlGn)
+
+for i, j in enumerate(np.unique(y_set)):
+    plt.scatter(
+        X_set[y_set == j, 0],
+        X_set[y_set == j, 1],
+        c=('red' if j == 0 else 'green'),
+        label=f"Class {j}",
+        edgecolor='black'
+    )
+
+plt.xlabel("Age Group (0=Young,1=Middle,2=Old)")
+plt.ylabel("Salary Level (0=Low,1=Medium,2=High)")
+plt.title("Multinomial Naive Bayes Decision Boundary")
+plt.legend()
+plt.grid(True)
+plt.show()
+--------------------------------------------------------------------------
+
+#BernulliNB
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import MinMaxScaler, Binarizer
+from sklearn.naive_bayes import BernoulliNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report, roc_curve, auc
+
+dataset = pd.read_csv("Social_Network_Ads.csv")
+
+X = dataset[['Age', 'EstimatedSalary']]
+y = dataset['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+scaler = MinMaxScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+binarizer = Binarizer(threshold=0.5)
+X_train = binarizer.fit_transform(X_train)
+X_test = binarizer.transform(X_test)
+
+nb = BernoulliNB()
+nb.fit(X_train, y_train)
+
+
+y_pred_nb = nb.predict(X_test)
+y_prob_nb = nb.predict_proba(X_test)[:, 1]
+
+print("Bernoulli Naive Bayes Accuracy:", accuracy_score(y_test, y_pred_nb))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred_nb))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred_nb))
+
+fpr, tpr, _ = roc_curve(y_test, y_prob_nb)
+roc_auc = auc(fpr, tpr)
+
+plt.plot(fpr, tpr, label="Bernoulli NB AUC = %.2f" % roc_auc)
+plt.plot([0, 1], [0, 1], 'k--')
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.legend()
+plt.show()
+
+
+
+X_set, y_set = X_test, y_test.values
+
+X1, X2 = np.meshgrid(
+    np.arange(start=X_set[:, 0].min() - 0.5,
+              stop=X_set[:, 0].max() + 0.5,
+              step=0.01),
+    np.arange(start=X_set[:, 1].min() - 0.5,
+              stop=X_set[:, 1].max() + 0.5,
+              step=0.01)
+)
+
+grid_points = np.array([X1.ravel(), X2.ravel()]).T
+grid_points = (grid_points > 0.5).astype(int)
+
+Z = nb.predict(grid_points)
+Z = Z.reshape(X1.shape)
+
+plt.figure()
+
+plt.contourf(
+    X1, X2, Z,
+    alpha=0.3,
+    cmap=plt.cm.coolwarm
+)
+
+for i, j in enumerate(np.unique(y_set)):
+    plt.scatter(
+        X_set[y_set == j, 0],
+        X_set[y_set == j, 1],
+        label=f"Class {j}"
+    )
+
+plt.xlabel("Age (Binarized)")
+plt.ylabel("Estimated Salary (Binarized)")
+plt.title("Bernoulli Naive Bayes ")
+plt.legend()
+plt.grid(True)
+plt.show()
+-------------------------------------------------------------------------
+#Q1)ii) Random Forest
+ 
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import confusion_matrix, classification_report, roc_curve, roc_auc_score
+from sklearn import tree
+
+dataset = pd.read_csv("Social_Network_Ads.csv")
+
+X = dataset[['Age', 'EstimatedSalary']]
+y = dataset['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+classifier = RandomForestClassifier(n_estimators=100, random_state=0)
+classifier.fit(X_train, y_train)
+
+y_pred = classifier.predict(X_test)
+
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:\n", cm)
+
+print("\nClassification Report:\n")
+print(classification_report(y_test, y_pred))
+
+y_prob = classifier.predict_proba(X_test)[:, 1]
+roc_score = roc_auc_score(y_test, y_prob)
+print("ROC AUC Score:", roc_score)
+
+plt.figure(figsize=(5, 4))
+plt.imshow(cm, cmap='Greens')
+
+plt.title("Confusion Matrix - Random Forest")
+plt.xlabel("Predicted Label")
+plt.ylabel("Actual Label")
+
+labels = ['Not Purchased', 'Purchased']
+plt.xticks([0, 1], labels)
+plt.yticks([0, 1], labels)
+
+for i in range(cm.shape[0]):
+    for j in range(cm.shape[1]):
+        plt.text(j, i, cm[i, j],
+                 ha='center', va='center',
+                 color='black', fontsize=12)
+
+plt.colorbar()
+plt.show()
+
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+plt.figure()
+plt.plot(fpr, tpr)
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.title("Random Forest ROC Curve")
+plt.grid(True)
+plt.show()
+
+# Create mesh grid
+x1_min, x1_max = X_train[:, 0].min() - 1, X_train[:, 0].max() + 1
+x2_min, x2_max = X_train[:, 1].min() - 1, X_train[:, 1].max() + 1
+
+xx1, xx2 = np.meshgrid(
+    np.arange(x1_min, x1_max, 0.01),
+    np.arange(x2_min, x2_max, 0.01)
+)
+
+# Predict on grid
+Z = classifier.predict(np.array([xx1.ravel(), xx2.ravel()]).T)
+Z = Z.reshape(xx1.shape)
+
+plt.figure()
+
+# Colored regions
+plt.contourf(xx1, xx2, Z, alpha=0.3, cmap=plt.cm.RdYlGn)
+
+# Decision boundary line
+plt.contour(xx1, xx2, Z, levels=[0.5], colors='black')
+
+# Plot test data points
+plt.scatter(X_test[:, 0], X_test[:, 1],
+            c=y_pred, cmap=plt.cm.RdYlGn,
+            edgecolor='k')
+
+plt.xlabel("Age (Scaled)")
+plt.ylabel("Estimated Salary (Scaled)")
+plt.title("Random Forest Decision Boundary")
+plt.grid(True)
+plt.show()
+
+--------------------------------------------------------------------------
+
+#Q1)iii) Kernel SVM
+
+from sklearn.svm import SVC
+
+svm = SVC(kernel='rbf', probability=True, random_state=0)
+svm.fit(X_train, y_train)
+
+y_pred_svm = svm.predict(X_test)
+y_prob_svm = svm.predict_proba(X_test)[:,1]
+
+print("Kernel SVM Accuracy:", accuracy_score(y_test, y_pred_svm))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred_svm))
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred_svm))
+
+fpr, tpr, _ = roc_curve(y_test, y_prob_svm)
+roc_auc = auc(fpr, tpr)
+
+plt.plot(fpr, tpr, label="Kernel SVM AUC = %.2f" % roc_auc)
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.legend()
+plt.show()
+
+cv_svm = cross_val_score(svm, X_train, y_train, cv=5)
+print("Kernel SVM CV Accuracy:", cv_svm.mean())
+
+cm = confusion_matrix(y_test, y_pred_svm)
+
+x = [0, 1, 0, 1]
+y_pos = [0, 0, 1, 1]
+
+plt.scatter(x, y_pos, s=cm.flatten()*300, c=cm.flatten(), cmap='Blues')
+for i, val in enumerate(cm.flatten()):
+    plt.text(x[i], y_pos[i], val, ha='center', va='center')
+
+plt.xticks([0,1], ['Pred 0', 'Pred 1'])
+plt.yticks([0,1], ['True 0', 'True 1'])
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Kernel SVM Confusion Matrix ")
+plt.show()
+
+-----------------------------------------------------------------------------
+
+#Write a python program to Implement Decision Tree whether or not to play 
+tennis. (Use Tennis.csv)
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+data = pd.read_csv("tennis.csv")
+data.columns = data.columns.str.strip()
+
+print("Columns in dataset:", list(data.columns))
+print("\nDataset Preview:")
+print(data.head())
+
+le = LabelEncoder()
+for col in data.columns:
+    data[col] = le.fit_transform(data[col])
+
+X = data.iloc[:, :-1]
+y = data.iloc[:, -1]
+
+dt_gini = DecisionTreeClassifier(
+    criterion='gini',
+    max_depth=3,
+    random_state=42
+)
+
+dt_gini.fit(X, y)
+y_pred = dt_gini.predict(X)
+
+print("\nAccuracy:", accuracy_score(y, y_pred))
+print("\nClassification Report:")
+print(classification_report(y, y_pred))
+print("Confusion Matrix:")
+print(confusion_matrix(y, y_pred))
+
+plt.figure(figsize=(15, 8))
+plot_tree(
+    dt_gini,
+    feature_names=X.columns,
+    class_names=["No", "Yes"],
+    filled=True
+)
+plt.show()
+
+feature_importance = pd.DataFrame({
+    "Feature": X.columns,
+    "Importance": dt_gini.feature_importances_
+})
+
+feature_importance["SortOrder"] = feature_importance["Feature"].apply(
+    lambda x: 0 if x.lower() == "outlook" else 1
+)
+
+feature_importance = feature_importance.sort_values(
+    by=["SortOrder", "Importance"],
+    ascending=[True, False]
+).drop(columns=["SortOrder"])
+
+print("\nFeature Importance:")
+print(feature_importance)
+
+cm = confusion_matrix(y, y_pred)
+
+x = [0, 1, 0, 1]
+y_pos = [0, 0, 1, 1]
+
+plt.scatter(x, y_pos, s=cm.flatten()*300, c=cm.flatten(), cmap='Blues')
+for i, val in enumerate(cm.flatten()):
+    plt.text(x[i], y_pos[i], val, ha='center', va='center')
+
+plt.xticks([0,1], ['Pred No', 'Pred Yes'])
+plt.yticks([0,1], ['True No', 'True Yes'])
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Decision Tree Confusion Matrix (Scatter Plot)")
+plt.show()
+
+----------------------------------------------------------------------------
+
+#Write a python program to implement k-Nearest Neighbors algorithm to 
+build a prediction model on a given dataset (Use Social_Network_Ads.csv).
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+import warnings
+warnings.filterwarnings("ignore")
+
+data = pd.read_csv("User_Data.csv")
+data.columns = data.columns.str.strip()
+
+print("Dataset Preview:")
+print(data.head())
+
+X = data[['Age', 'EstimatedSalary']]
+y = data['Purchased']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+
+knn = KNeighborsClassifier(
+    n_neighbors=5,
+    metric='minkowski',
+    p=2   
+)
+
+knn.fit(X_train, y_train)
+
+y_pred = knn.predict(X_test)
+
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+from matplotlib.colors import ListedColormap
+
+X_set, y_set = X_train, y_train
+X1, X2 = np.meshgrid(
+    np.arange(X_set[:,0].min()-1, X_set[:,0].max()+1, 0.01),
+    np.arange(X_set[:,1].min()-1, X_set[:,1].max()+1, 0.01)
+)
+
+plt.figure(figsize=(7,5))
+plt.contourf(
+    X1, X2,
+    knn.predict(np.array([X1.ravel(), X2.ravel()]).T).reshape(X1.shape),
+    alpha=0.3,
+    cmap=ListedColormap(('red','green'))
+)
+
+plt.scatter(X_set[:,0], X_set[:,1], c=y_set,
+            cmap=ListedColormap(('red','green')),
+            edgecolor='k')
+
+plt.title("k-NN Classification (Scatter Plot)")
+plt.xlabel("Age (scaled)")
+plt.ylabel("Estimated Salary (scaled)")
+plt.legend()
+plt.show()
+
+cm = confusion_matrix(y_test, y_pred)
+
+x = [0, 1, 0, 1]
+y = [0, 0, 1, 1]
+
+plt.scatter(x, y, s=cm.flatten()*300, c=cm.flatten(), cmap='Blues')
+for i, val in enumerate(cm.flatten()):
+    plt.text(x[i], y[i], val, ha='center', va='center')
+
+plt.xticks([0,1], ['Pred 0', 'Pred 1'])
+plt.yticks([0,1], ['True 0', 'True 1'])
+plt.xlabel("Predicted Label")
+plt.ylabel("True Label")
+plt.title("Confusion Matrix (Scatter Plot)")
+plt.show()
+
+-----------------------------------------------------------------------------
+#Consider the given dataset in the User_Data.csv file: 
+#a) Write a python program to implement k-nearest Neighbors algorithm to build a prediction model for whether to buy an SUV car or not on a given dataset.  
+#b) Plot the graph to show classification.  
+#c) Show Accuracy and Precision of the model.
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score, precision_score, confusion_matrix, classification_report
+
+data = pd.read_csv("User_Data.csv")
+data.columns = data.columns.str.strip()
+
+print("Dataset Preview:")
+print(data.head())
+
+X = data[['Age', 'EstimatedSalary']].values
+y = data['Purchased'].values
+
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+sc = StandardScaler()
+X_train = sc.fit_transform(X_train)
+X_test = sc.transform(X_test)
+
+knn = KNeighborsClassifier(n_neighbors=5, metric='minkowski', p=2)
+knn.fit(X_train, y_train)
+
+y_pred = knn.predict(X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+precision = precision_score(y_test, y_pred)
+
+print("\nAccuracy:", accuracy)
+print("Precision:", precision)
+print("Confusion Matrix:")
+print(confusion_matrix(y_test, y_pred))
+
+print("\nAccuracy:", accuracy_score(y_test, y_pred))
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Step 9: Plot Classification Graph
+X_set, y_set = X_train, y_train
+X1, X2 = np.meshgrid(
+    np.arange(X_set[:, 0].min() - 1, X_set[:, 0].max() + 1, 0.01),
+    np.arange(X_set[:, 1].min() - 1, X_set[:, 1].max() + 1, 0.01)
+)
+plt.figure(figsize=(10,6))
+plt.contourf(
+    X1, X2,
+    knn.predict(np.array([X1.ravel(), X2.ravel()]).T).reshape(X1.shape),
+    alpha=0.75
+)
+
+for i, j in enumerate(np.unique(y_set)):
+    plt.scatter(
+        X_set[y_set == j, 0],
+        X_set[y_set == j, 1],
+        label="Buy SUV" if j == 1 else "Not Buy SUV"
+    )
+
+plt.title("k-NN Classification (Training Set)")
+plt.xlabel("Age")
+plt.ylabel("Estimated Salary")
+plt.legend()
+plt.show()
+
+cm = confusion_matrix(y_test, y_pred)
+
+x = [0, 1, 0, 1]
+y_pos = [0, 0, 1, 1]
+
+plt.figure(figsize=(5,4))
+plt.scatter(x, y_pos, s=cm.flatten()*400, c=cm.flatten(), cmap='Blues')
+
+for i, val in enumerate(cm.flatten()):
+    plt.text(x[i], y_pos[i], val, ha='center', va='center', fontsize=12)
+
+plt.xticks([0,1], ['Pred 0', 'Pred 1'])
+plt.yticks([0,1], ['True 0', 'True 1'])
+plt.xlabel("Predicted Label")
+plt.ylabel("Actual Label")
+plt.title("k-NN Confusion Matrix (Scatter Plot)")
+plt.grid(True)
+plt.show()
+
+

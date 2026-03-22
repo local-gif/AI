@@ -1,0 +1,27 @@
+def dfs(graph, node, visited, step=[1]):
+    if node not in visited:
+        print(f"Step {step[0]}:")
+        print("Visiting:", node)
+
+        visited.add(node)
+        print("Visited now:", visited)
+        print("-" * 30)
+
+        step[0] += 1
+
+        for neighbor in graph[node]:
+            dfs(graph, neighbor, visited, step)
+
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+print("DFS STEP-BY-STEP TRAVERSAL")
+dfs(graph, 'A', set())
+

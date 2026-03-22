@@ -1,0 +1,49 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+data = {
+    "message": [
+        "Win money now",
+        "Limited offer claim prize",
+        "Hello how are you",
+        "Lets meet tomorrow",
+        "Free lottery ticket",
+        "Call me later",
+        "Congratulations you won",
+        "Important meeting today"
+    ],
+    "label": [
+        "spam",
+        "spam",
+        "ham",
+        "ham",
+        "spam",
+        "ham",
+        "spam",
+        "ham"
+    ]
+}
+
+df = pd.DataFrame(data)
+
+X = df["message"]
+y = df["label"]
+
+vectorizer = CountVectorizer()
+X_vectorized = vectorizer.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_vectorized, y, test_size=0.25, random_state=0
+)
+
+model = MultinomialNB()
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred))

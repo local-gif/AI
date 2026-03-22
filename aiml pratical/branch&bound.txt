@@ -1,0 +1,78 @@
+from queue import PriorityQueue
+
+def bound(node, n, W, weights, values):
+    """Compute upper bound of profit in subtree rooted at node"""
+    if node['weight'] >= W:
+        return 0
+    profit_bound = node['profit']
+    j = node['level'] + 1
+    totweight = node['weight']
+
+    while j < n and totweight + weights[j] <= W:
+        totweight += weights[j]
+        profit_bound += values[j]
+        j += 1
+
+    if j < n:
+        profit_bound += (W - totweight) * values[j] / weights[j]
+
+    return profit_bound
+
+def knapsack_branch_and_bound(values, weights, W):
+    n = len(values)
+    pq = PriorityQueue()
+    
+    v = {'level': -1, 'profit': 0, 'weight': 0, 'path': []}
+    maxProfit = 0
+    bestPath = []
+
+    v['bound'] = bound(v, n, W, weights, values)
+    pq.put((-v['bound'], v))
+
+    step = 1
+
+    while not pq.empty():
+        _, v = pq.get()
+        print(f"Step {step}:")
+        print(f"Exploring Node: Level={v['level']}, Profit={v['profit']}, Weight={v['weight']}, Bound={v['bound']}, Path={v['path']}")
+        print("-"*50)
+        step += 1
+
+        if v['bound'] <= maxProfit or v['level'] == n - 1:
+            continue
+
+        u_level = v['level'] + 1
+        u = {
+            'level': u_level,
+            'weight': v['weight'] + weights[u_level],
+            'profit': v['profit'] + values[u_level],
+            'path': v['path'] + [u_level]
+        }
+
+        if u['weight'] <= W and u['profit'] > maxProfit:
+            maxProfit = u['profit']
+            bestPath = u['path']
+
+        u['bound'] = bound(u, n, W, weights, values)
+        if u['bound'] > maxProfit:
+            pq.put((-u['bound'], u))
+
+        u2 = {
+            'level': u_level,
+            'weight': v['weight'],
+            'profit': v['profit'],
+            'path': v['path'][:]
+        }
+        u2['bound'] = bound(u2, n, W, weights, values)
+        if u2['bound'] > maxProfit:
+            pq.put((-u2['bound'], u2))
+
+    print(f"Max Profit: {maxProfit}")
+    print(f"Items taken: {bestPath}")
+
+# Example
+values = [40, 100, 50, 60]
+weights = [2, 3, 1, 2]
+W = 5
+
+knapsack_branch_and_bound(values, weights, W)
